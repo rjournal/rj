@@ -91,6 +91,68 @@ save_declarations <- function(form, path) {
   }
 }
 
+#' Save missing declarations for existing articles
+#'
+#' Fetches the submission form responses for the given articles and writes
+#' the AI, conflict of interest and article type declarations to each
+#' article's correspondence folder. Each form response (the original
+#' submission and any revisions) is checked separately, by the date of its
+#' timestamp, and only responses with missing declaration files are written.
+#' Useful for articles processed by a version of [get_submissions()] that
+#' did not save declarations.
+#'
+#' @param ids Character vector of article IDs, e.g. `c("2026-207", "2026-118")`.
+#' @param from Responses before this date are skipped. The default is the
+#'   date the submission form started asking for the AI declaration.
+#' @return Invisibly, a data frame with one row per form response and
+#'   whether its declarations were written.
+#' @export
+save_missing_declarations <- function(ids, from = as.Date("2026-09-30")) {
+  submissions <- read_submissions_sheet()
+  prefixes <- c("declaration-AI-", "declaration-conflict-", "declaration-type-")
+  results <- list()
+  for (id in ids) {
+    art <- tryCatch(as.article(id), error = function(e) NULL)
+    if (is.null(art)) {
+      cli::cli_alert_danger("{id}: can't find article, skipping")
+      next
+    }
+    rows <- submissions[which(submissions[["Submission ID"]] == id &
+                                as.Date(submissions$Timestamp) >= from), ]
+    if (nrow(rows) == 0L) {
+      cli::cli_alert_danger("{id}: no form responses since {from} in the sheet, skipping")
+      next
+    }
+    dates <- format(as.Date(rows$Timestamp))
+    # keep the last response on each date, as get_submissions() does
+    for (date in unique(dates)) {
+      form <- rows[max(which(dates == date)), ]
+      files <- file.path(art$path, "correspondence", paste0(prefixes, date, ".md"))
+      written <- !all(file.exists(files))
+      if (written) {
+        save_declarations(form, art$path)
+        cli::cli_alert_success("{id}: saved declarations for {date}")
+      } else {
+        cli::cli_alert_info("{id}: declarations for {date} already exist")
+      }
+      results[[length(results) + 1L]] <- data.frame(id = id, date = date, written = written)
+    }
+  }
+  invisible(do.call(rbind, results))
+}
+
+# Read the submission form responses with shortened column names
+read_submissions_sheet <- function() {
+  submissions <- googlesheets4::read_sheet(sheet_id)
+  ## the sheet is a nightmare, because the "names" are labels, so
+  ## if anyone makes a small change it breaks the whole process.
+  ## So please NOT change the labels!
+  ## We try to remove some comments and long labels to make it
+  ## at least a little more robust.
+  names(submissions) <- gsub("(.{10}[^ ]+) .*","\\1",gsub(" ?\\(.*", "", names(submissions)))
+  submissions
+}
+
 create_submission_directory <- function(id) {
   dir <- file.path(get_articles_path(), "Submissions", format(id))
   dir_create(dir)
@@ -107,13 +169,7 @@ as.article.gmail_message <- function(msg, ...) {
 
 #' @importFrom googlesheets4 read_sheet range_write
 download_submissions <- function(dry_run) {
-    submissions <- googlesheets4::read_sheet(sheet_id)
-    ## the sheet is a nightmare, because the "names" are labels, so
-    ## if anyone makes a small change it breaks the whole process.
-    ## So please NOT change the labels!
-    ## We try to remove some comments and long labels to make it
-    ## at least a little more robust.
-    names(submissions) <- gsub("(.{10}[^ ]+) .*","\\1",gsub(" ?\\(.*", "", names(submissions)))
+  submissions <- read_submissions_sheet()
   ids <- submissions[["Submission ID"]]
   new_submission <- is.na(ids)
   resub_field <- "If this is a"
