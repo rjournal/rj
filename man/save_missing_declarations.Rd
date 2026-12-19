@@ -18,7 +18,7 @@ Invisibly, a data frame with one row per form response and
 }
 \description{
 Fetches the submission form responses for the given articles and writes
-the AI, conflict of interest and article type declarations to each
+the AI, conflict of interest, article type and package use declarations to each
 article's correspondence folder. Each form response (the original
 submission and any revisions) is checked separately, by the date of its
 timestamp, and only responses with missing declaration files are written.

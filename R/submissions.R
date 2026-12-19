@@ -71,17 +71,26 @@ extract_files <- function(files, dest) {
   }
 }
 
-# Save the AI and conflict of interest declarations from the submission form
-# to the correspondence folder
+# Declaration file prefixes and the (shortened) submission form columns
+# written to each file
+declaration_fields <- list(
+  "declaration-AI-" = "Please indicate",
+  "declaration-conflict-" = "Excluding obvious",
+  "declaration-type-" = c("Article type", "If your submission"),
+  "declaration-use-" = "Demonstrated"
+)
+
+# Save the declarations from the submission form to the correspondence folder
 save_declarations <- function(form, path) {
+  declarations <- declaration_fields
+  missing <- setdiff(unlist(declarations), names(form))
+  if (length(missing)) {
+    stop("column(s) not found in the submissions sheet: ",
+         paste(missing, collapse = ", "), call. = FALSE)
+  }
   dir <- file.path(path, "correspondence")
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
   date <- format(as.Date(form$Timestamp))
-  declarations <- list(
-    "declaration-AI-" = "Please indicate",
-    "declaration-conflict-" = "Excluding obvious",
-    "declaration-type-" = c("Article type", "If your submission")
-  )
   for (prefix in names(declarations)) {
     text <- vapply(declarations[[prefix]], function(field) {
       as.character(form[[field]])
@@ -91,10 +100,23 @@ save_declarations <- function(form, path) {
   }
 }
 
+# Save the declarations, reporting an error instead of stopping.
+# Returns TRUE if the declarations were saved.
+try_save_declarations <- function(form, path, id) {
+  tryCatch({
+    save_declarations(form, path)
+    TRUE
+  }, error = function(e) {
+    msg <- conditionMessage(e)
+    cli::cli_alert_danger("{id}: failed to save declarations: {msg}")
+    FALSE
+  })
+}
+
 #' Save missing declarations for existing articles
 #'
 #' Fetches the submission form responses for the given articles and writes
-#' the AI, conflict of interest and article type declarations to each
+#' the AI, conflict of interest, article type and package use declarations to each
 #' article's correspondence folder. Each form response (the original
 #' submission and any revisions) is checked separately, by the date of its
 #' timestamp, and only responses with missing declaration files are written.
@@ -109,7 +131,7 @@ save_declarations <- function(form, path) {
 #' @export
 save_missing_declarations <- function(ids, from = as.Date("2026-09-30")) {
   submissions <- read_submissions_sheet()
-  prefixes <- c("declaration-AI-", "declaration-conflict-", "declaration-type-")
+  prefixes <- names(declaration_fields)
   results <- list()
   for (id in ids) {
     art <- tryCatch(as.article(id), error = function(e) NULL)
@@ -128,12 +150,12 @@ save_missing_declarations <- function(ids, from = as.Date("2026-09-30")) {
     for (date in unique(dates)) {
       form <- rows[max(which(dates == date)), ]
       files <- file.path(art$path, "correspondence", paste0(prefixes, date, ".md"))
-      written <- !all(file.exists(files))
-      if (written) {
-        save_declarations(form, art$path)
-        cli::cli_alert_success("{id}: saved declarations for {date}")
-      } else {
+      written <- FALSE
+      if (all(file.exists(files))) {
         cli::cli_alert_info("{id}: declarations for {date} already exist")
+      } else if (try_save_declarations(form, art$path, id)) {
+        written <- TRUE
+        cli::cli_alert_success("{id}: saved declarations for {date}")
       }
       results[[length(results) + 1L]] <- data.frame(id = id, date = date, written = written)
     }
@@ -212,6 +234,16 @@ download_submissions <- function(dry_run) {
   if (bad)
       return(FALSE)
 
+  # declarations that could not be saved, retried after the IDs are in the sheet
+  failed_declarations <- data.frame(id = character(), date = character())
+  save_or_record_declarations <- function(form, path, id) {
+    if (!try_save_declarations(form, path, id)) {
+      failed_declarations <<- rbind(failed_declarations, data.frame(
+        id = id, date = format(as.Date(form$Timestamp))
+      ))
+    }
+  }
+
   articles <- lapply(
     split(new_articles, new_articles[["Submission ID"]]),
     function(form) {
@@ -249,7 +281,7 @@ download_submissions <- function(dry_run) {
           otherids = form[[resub_field]] %NA% ""
         )
 
-        save_declarations(form, path)
+        save_or_record_declarations(form, path, id)
 
         update_status(art, status = "submitted", date = as.Date(form$Timestamp), replace=FALSE)
         cli::cli_alert_success("New submission with ID {id} successfully processed.")
@@ -291,7 +323,7 @@ download_submissions <- function(dry_run) {
         # 4. Obtain new submission
         files <- download_submission_file(form[["Upload submission"]], path = path)
         extract_files(files, path)
-        save_declarations(form, path)
+        save_or_record_declarations(form, path, id)
 
         # 5. Update article DESCRIPTION
         update_status(art, status = "revision received", date = as.Date(form$Timestamp), replace=FALSE)
@@ -308,7 +340,37 @@ download_submissions <- function(dry_run) {
       range = str_c(LETTERS[which(names(submissions) == "Submission ID")], range(which(new_submission)) + 1, collapse = ":")
     )
   }
+  retry_declarations(failed_declarations, dry_run = dry_run)
   articles
+}
+
+# Retry the declarations that failed to save during download_submissions(),
+# and tell the user how to save any that are still missing.
+retry_declarations <- function(failed, dry_run) {
+  if (nrow(failed) == 0L) return(invisible())
+  if (!dry_run) {
+    cli::cli_alert_info("Retrying declarations with {.fn save_missing_declarations}")
+    res <- tryCatch(save_missing_declarations(unique(failed$id)), error = function(e) {
+      msg <- conditionMessage(e)
+      cli::cli_alert_danger("Retry failed: {msg}")
+      NULL
+    })
+    saved <- paste(res$id, res$date)[res$written]
+    failed <- failed[!paste(failed$id, failed$date) %in% saved, , drop = FALSE]
+    if (nrow(failed) == 0L) return(invisible())
+  }
+  ids <- unique(failed$id)
+  if (dry_run) {
+    cli::cli_alert_warning("Declarations could not be saved for {.val {ids}}.")
+    return(invisible())
+  }
+  ids_code <- paste0('"', ids, '"', collapse = ", ")
+  if (length(ids) > 1L) ids_code <- paste0("c(", ids_code, ")")
+  cli::cli_alert_warning(c(
+    "Declarations are still missing for {.val {ids}}. ",
+    "Fix the error above, then run {.run rj::save_missing_declarations({ids_code})}"
+  ))
+  invisible()
 }
 
 #' Generate a new id value.
