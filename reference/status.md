@@ -28,8 +28,8 @@ status(status, date = Sys.Date(), comments = "")
 
 ``` r
 status("rejected")
-#> 2026-11-04 rejected 
+#> 2026-12-19 rejected 
 c(status("rejected"), status("accepted"))
-#> 2026-11-04 rejected
-#> 2026-11-04 accepted
+#> 2026-12-19 rejected
+#> 2026-12-19 accepted
 ```
