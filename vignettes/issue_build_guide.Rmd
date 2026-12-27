@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 
 # Select articles
 
-* Identify articles to include in the new issue. Normally, all articles accepted up to the publication dates: Mar 31, Jun 30, Oct 31, Dec 31, should be included. 
+* Identify articles to include in the new issue. Normally, all articles accepted up to the publication dates: Mar 31, Jun 30, Sep 30, Dec 31, should be included. 
 * Set the status of each included article to "proofed" using 
 
   ```r
