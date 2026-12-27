@@ -144,8 +144,18 @@ For each article in the issue:
 
 - Check the issue carefully yourself at
   `https://rjournal.github.io/issues/<issue id>`.
+
 - Ask the executive editors to check the issue.
-- Ask each author to check their own proofs.
+
+- Ask each author to check their own proofs. This drafts an email with
+  links to the HTML and PDF versions, asking for corrections within two
+  weeks (change this with `due`):
+
+  ``` r
+
+  rj::request_proof_check("<article_id>")
+  ```
+
 - Fix any issues found. Ask the Technical Editor for help where
   necessary.
 

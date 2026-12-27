@@ -217,12 +217,18 @@ deployment to <code>rjournal.github.io</code></p></li>
 <h2 id="checking">Checking<a class="anchor" aria-label="anchor" href="#checking"></a>
 </h2>
 <ul>
-<li>Check the issue carefully yourself at
-<code>https://rjournal.github.io/issues/&lt;issue id&gt;</code>.</li>
-<li>Ask the executive editors to check the issue.</li>
-<li>Ask each author to check their own proofs.</li>
-<li>Fix any issues found. Ask the Technical Editor for help where
-necessary.</li>
+<li><p>Check the issue carefully yourself at
+<code>https://rjournal.github.io/issues/&lt;issue id&gt;</code>.</p></li>
+<li><p>Ask the executive editors to check the issue.</p></li>
+<li>
+<p>Ask each author to check their own proofs. This drafts an email
+with links to the HTML and PDF versions, asking for corrections within
+two weeks (change this with <code>due</code>):</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">rj</span><span class="fu">::</span><span class="fu"><a href="../reference/request_proof_check.html">request_proof_check</a></span><span class="op">(</span><span class="st">"&lt;article_id&gt;"</span><span class="op">)</span></span></code></pre></div>
+</li>
+<li><p>Fix any issues found. Ask the Technical Editor for help where
+necessary.</p></li>
 </ul>
 </div>
 <div class="section level2">

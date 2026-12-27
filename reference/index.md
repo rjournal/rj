@@ -78,6 +78,8 @@ folder
   : Send submission acknowledgements
 - [`acknowledge_revision()`](https://rjournal.github.io/rj/reference/acknowledge_revision.md)
   : Send revision received acknowledgement
+- [`save_missing_declarations()`](https://rjournal.github.io/rj/reference/save_missing_declarations.md)
+  : Save missing declarations for existing articles
 - [`online_metadata()`](https://rjournal.github.io/rj/reference/online_metadata.md)
   : Generate metadata needed for website.
 - [`active_articles()`](https://rjournal.github.io/rj/reference/active_articles.md)
@@ -109,6 +111,8 @@ Vectors of valid status
   : Publish an individual article
 - [`publish_issue()`](https://rjournal.github.io/rj/reference/publish_issue.md)
   : Publish an issue
+- [`request_proof_check()`](https://rjournal.github.io/rj/reference/request_proof_check.md)
+  : Ask an author to check their proof
 - [`publish_news()`](https://rjournal.github.io/rj/reference/publish_news.md)
   : Publish a news article
 
