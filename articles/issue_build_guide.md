@@ -3,7 +3,7 @@
 ## Select articles
 
 - Identify articles to include in the new issue. Normally, all articles
-  accepted up to the publication dates: Mar 31, Jun 30, Oct 31, Dec 31,
+  accepted up to the publication dates: Mar 31, Jun 30, Sep 30, Dec 31,
   should be included.
 
 - Set the status of each included article to “proofed” using
@@ -33,9 +33,11 @@
   - R Foundation: \<Torsten.Hothorn at r-project.org\>
   - R Forwards: \<Heather.Turner at r-project.org\>
 
-- Copy received news items into the news folder of the issue. Only a
-  subset of the above will be received for each issue. Most will send
-  news every second issue.
+- Copy received news items into the `news` folder of the issue. Each
+  news item should be in its own folder within the `news` folder, e.g.,
+  `<issue>/news/<news item>/<news item>.Rmd`. Only a subset of the above
+  will be received for each issue. Most will send news every second
+  issue.
 
 ## Editorial
 
@@ -115,6 +117,13 @@ For each article in the issue:
   the `rjournal.github.io` “\_articles” folder. It will also create a
   zip file of supplementary material from the list of files in the
   DESCRIPTION.
+
+  It is recommended that articles be published to the preview website
+  (<https://rjournal.github.io>) soon after being proofed, rather than
+  waiting for all articles to be ready for one issue. This gives authors
+  more time to check their proofs. Commit and push the changes to the
+  `rjournal.github.io` repo for the article to appear on the preview
+  website.
 
 - For any news item:
 

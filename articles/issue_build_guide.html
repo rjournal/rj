@@ -80,7 +80,7 @@
 </h2>
 <ul>
 <li><p>Identify articles to include in the new issue. Normally, all
-articles accepted up to the publication dates: Mar 31, Jun 30, Oct 31,
+articles accepted up to the publication dates: Mar 31, Jun 30, Sep 30,
 Dec 31, should be included.</p></li>
 <li>
 <p>Set the status of each included article to “proofed” using</p>
@@ -111,9 +111,12 @@ couple of weeks):</p>
 <li>R Forwards: &lt;Heather.Turner at r-project.org&gt;</li>
 </ul>
 </li>
-<li><p>Copy received news items into the news folder of the issue. Only
-a subset of the above will be received for each issue. Most will send
-news every second issue.</p></li>
+<li><p>Copy received news items into the <code>news</code> folder of the
+issue. Each news item should be in its own folder within the
+<code>news</code> folder, e.g.,
+<code>&lt;issue&gt;/news/&lt;news item&gt;/&lt;news item&gt;.Rmd</code>.
+Only a subset of the above will be received for each issue. Most will
+send news every second issue.</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -190,6 +193,12 @@ DESCRIPTION file. This slug will be used for the folder name in the
 <code>rjournal.github.io</code> “_articles” folder. It will also create
 a zip file of supplementary material from the list of files in the
 DESCRIPTION.</p>
+<p>It is recommended that articles be published to the preview website
+(<a href="https://rjournal.github.io" class="external-link uri">https://rjournal.github.io</a>) soon after being proofed,
+rather than waiting for all articles to be ready for one issue. This
+gives authors more time to check their proofs. Commit and push the
+changes to the <code>rjournal.github.io</code> repo for the article to
+appear on the preview website.</p>
 </li>
 <li>
 <p>For any news item:</p>
