@@ -47,6 +47,7 @@ reference:
   - assignments
   - acknowledge_submission
   - acknowledge_revision
+  - save_missing_declarations
   - online_metadata
   - active_articles
   - tabulate_articles
@@ -63,6 +64,7 @@ reference:
   - make_proof
   - publish_article
   - publish_issue
+  - request_proof_check
   - publish_news
 - title: Misc
   contents:

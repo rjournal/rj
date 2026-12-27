@@ -1,0 +1,19 @@
+To: {{{email}}}
+Subject: [RJournal {{id}}] proofing
+---
+Dear {{{name}}},
+
+I am pleased to let you know that your article, "{{{title}}}" ({{slug}}), is now available for proofing.
+
+HTML version: https://rjournal.github.io/articles/{{slug}}/
+PDF version: https://rjournal.github.io/articles/{{slug}}/{{slug}}.pdf
+
+Please carefully check both the HTML and PDF versions for any typographical or formatting errors and ensure that all author details, affiliations, figures, tables, and references are correct. If there are any corrections needed, please return them by {{date}}. If you anticipate needing additional time, let me know.
+
+Please note that at the proof stage, corrections are limited to errors introduced during the production process and minor typographical mistakes. Revisions to grammatical expressions, additions or deletions of text from the final submitted version, and other substantive changes to the manuscript cannot be accommodated at this stage.
+
+Should you need to provide corrections to the manuscript, please provide them as a list with optionally an annotated file. Should you need to make changes to the references, please provide the updated BibTeX entry.
+
+Regards,
+
+{{{me}}}

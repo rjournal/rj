@@ -297,3 +297,39 @@ proofing_article_text <- function(article) {
   update_status(data$id, "out for proofing")
   invisible(TRUE)
 }
+
+
+#' Ask an author to check their proof
+#'
+#' Drafts an email asking the author to check the HTML and PDF versions of
+#' their article on \url{https://rjournal.github.io}. Use this once the article
+#' has been published there with \code{publish_article()} or
+#' \code{publish_issue()}, as the links are built from the article's slug. The
+#' email is also saved in the correspondence folder. The article status is not
+#' changed.
+#'
+#' @param article Article id, like \code{"2014-01"}
+#' @param due Date by which corrections should be returned. Defaults to two
+#'   weeks from today.
+#' @examples
+#' \dontrun{
+#' request_proof_check("2020-114")
+#' request_proof_check("2020-114", due = "2020-12-01")
+#' }
+#' @export
+request_proof_check <- function(article, due = Sys.Date() + 14) {
+  data <- as.data(as.article(article))
+  if (empty(data$slug)) {
+    cli::cli_abort(
+      "Article {data$id} has no slug, so its proof can't be linked to.
+       Has it been published to {.file rjournal.github.io} yet?")
+  }
+  data$name <- stringr::str_split(data$name, " ")[[1]][1]
+  data$date <- format(as.Date(due), "%d %b %Y")
+
+  template <- find_template("proof_check")
+  email <- whisker.render(readLines(template), data)
+
+  save_email(data, email)
+  email_text(email)
+}

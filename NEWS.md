@@ -1,6 +1,7 @@
 # rj (0.3.1)
 
 - ae_workloads(keywords=FALSE) new argument
+- Added request_proof_check() to email authors to check their proofs
 
 # rj 0.3.0
 - Fix metadata for pandoc
