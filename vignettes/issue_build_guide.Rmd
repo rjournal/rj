@@ -46,7 +46,7 @@ knitr::opts_chunk$set(
   - R Foundation: <Torsten.Hothorn at r-project.org>
   - R Forwards: <Heather.Turner at r-project.org>
 
-* Copy received news items into the news folder of the issue. Only a subset of the above will be received for each issue. Most will send news every second issue.
+* Copy received news items into the `news` folder of the issue. Each news item should be in its own folder within the `news` folder, e.g., `<issue>/news/<news item>/<news item>.Rmd`. Only a subset of the above will be received for each issue. Most will send news every second issue.
 
 # Editorial
 
@@ -105,6 +105,8 @@ For each article in the issue:
     ```
 
     Note that the volume is the current year minus 2008. This will also assign a "slug" (the id of the published article), which is added to the DESCRIPTION file. This slug will be used for the folder name in the `rjournal.github.io` "_articles" folder. It will also create a zip file of supplementary material from the list of files in the DESCRIPTION. 
+
+    It is recommended that articles be published to the preview website (<https://rjournal.github.io>) soon after being proofed, rather than waiting for all articles to be ready for one issue. This gives authors more time to check their proofs. Commit and push the changes to the `rjournal.github.io` repo for the article to appear on the preview website.
 
   * For any news item: 
     
