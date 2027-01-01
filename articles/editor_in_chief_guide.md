@@ -112,8 +112,8 @@ appointed by the R Foundation president.
 Once a new EE is found, the following steps take place:
 
 - The new EE is added to the Editors team, with role changed as owner,
-  at `https://github.com/rjournal` and to the `rjournal.slack.com`
-  organisation.
+  at `https://github.com/rjournal` and to the R Project Zulip chat at
+  <https://r-project.zulipchat.com/login/>.
 - The new EE is added to the `editors.csv` file in the `inst` folder of
   the `rj` package.
 - Onboard the new EE.
